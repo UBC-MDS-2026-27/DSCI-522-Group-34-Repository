@@ -1,7 +1,9 @@
 ---
 title: "Predicting Extra Paid Mathematics Classes from Student Background"
 author: "Vikasini Senthilkumar, Shorya Jain, Chengyan(Yan) Zhao, Arunark Singh "
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 
 ## Summary

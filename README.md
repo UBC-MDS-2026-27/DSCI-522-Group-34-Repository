@@ -4,7 +4,7 @@
 
 This project was completed for DSCI 522 (Data Science Workflows), a course in the Master of Data Science program at the University of British Columbia.
 
-**Rendered report:** <https://ubc-mds-2026-27.github.io/DSCI-522-Group-34-Repository/analysis/predicting-paid-math-classes.html>
+**Rendered report:** [View the report on GitHub Pages](https://ubc-mds-2026-27.github.io/DSCI-522-Group-34-Repository/)
 
 ## Summary
 
