@@ -93,7 +93,7 @@ Before exploring the data, we split it into a training set of 75% with 296 stude
 ```{r}
 #| include: false
 library(reticulate)
-use_virtualenv("../.venv", required = TRUE)
+use_virtualenv("/opt/venv", required = TRUE)
 ```
 
 ```{python}
