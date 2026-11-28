@@ -72,6 +72,9 @@ We welcome contributions. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and fol
 .
 ├── README.md
 ├── CODE_OF_CONDUCT.md
+├── Dockerfile                                 # builds the analysis image
+├── docker-compose.yml                         # runs the image from Docker Hub
+├── .github/workflows/publish-dockerhub.yml    # builds and publishes the image
 ├── CONTRIBUTING.md
 ├── LICENSE.md
 ├── pyproject.toml, uv.lock, .python-version   # Python environment (uv)
@@ -83,6 +86,8 @@ We welcome contributions. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and fol
 └── analysis/
     ├── predicting-paid-math-classes.qmd    # report source
     └── predicting-paid-math-classes.html   # rendered report
+└── docs/
+    ├── index.html                          # copy of the report, published on GitHub Pages
 ```
 
 ## Licenses
