@@ -1,7 +1,9 @@
 ---
 title: "Predicting Extra Paid Mathematics Classes from Student Background"
 author: "Vikasini Senthilkumar, Shorya Jain, Chengyan(Yan) Zhao, Arunark Singh "
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 
 ## Summary
@@ -93,7 +95,7 @@ Before exploring the data, we split it into a training set of 75% with 296 stude
 ```{r}
 #| include: false
 library(reticulate)
-use_virtualenv("../.venv", required = TRUE)
+use_virtualenv("/opt/venv", required = TRUE)
 ```
 
 ```{python}
