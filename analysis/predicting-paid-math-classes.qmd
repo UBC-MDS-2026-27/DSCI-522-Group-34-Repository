@@ -18,79 +18,29 @@ Private tutoring provides students with additional academic instruction outside 
 
 ### Data source
 
-We downloaded the student performance data set directly from the UCI Machine Learning Repository using code, so that anyone running this report gets the same data. The download is a zip file that contains a second zip file, so we unzipped both and saved the original files in the raw data folder. We then read the mathematics file, which uses semicolons to separate values, and deleted the two zip files because they are no longer needed.
-
-```{r}
-#| message: false
-library(tidyverse)
-```
-
-```{r}
-url <- "https://archive.ics.uci.edu/static/public/320/student+performance.zip"
-
-download.file(url,"../data/raw/student_performance.zip", mode = "wb")
-unzip("../data/raw/student_performance.zip", exdir = "../data/raw")
-unzip("../data/raw/student.zip", exdir = "../data/raw")
-student_math <- read_delim("../data/raw/student-mat.csv", delim = ";", show_col_types = FALSE)
-
-file.remove("../data/raw/student_performance.zip", "../data/raw/student.zip")
-```
+We use the mathematics subset of the Student Performance dataset from the UCI Machine Learning Repository. The `download_data.py` script downloads the UCI archive, extracts the nested mathematics file, and saves it as `data/raw/student-mat.csv`. The raw file uses semicolons to separate values.
 
 ### Data cleaning
 
-To prepare the data for analysis, we kept only the response variable and the 11 predictors related to our question. We gave each variable a clearer name and converted all text variables into categories with "yes" as the first level of the response variable. The data had no missing values or duplicate rows.
+To prepare the data for analysis, we kept only the response variable and the 11 predictors related to our question. We gave each variable a clearer name. The data had no missing values or duplicate rows.
 
 Several variables were stored as short codes, so we replaced them with readable labels.
 
 - Home address is now "urban" and "rural" instead of "U" and "R".
 
-- Parents' living situation is "together" and "apart" instead of "T" and "A".
+- Parents' living situation is now "together" and "apart" instead of "T" and "A".
 
-- Family size is "3 or fewer" and "greater than 3" instead of "LE3" and "GT3".
+- Family size is now "3 or fewer" and "greater than 3" instead of "LE3" and "GT3".
 
 - The two schools are shown by their full names.
 
-- Weekly study time was recorded as a number from 1 to 4, so we replaced each number with the time range it stands for, i.e. less than 2 hours, 2 to 5 hours, 5 to 10 hours, and more than 10 hours.
+- Weekly study time was recorded as a number from 1 to 4, so we replaced each number with the time range it stands for: less than 2 hours, 2 to 5 hours, 5 to 10 hours, and more than 10 hours.
 
-We saved the cleaned data to the processed data folder.
-
-```{r}
-student_math_clean <- student_math |> 
-  select(paid, Medu, Fedu, Mjob, Fjob, famsize, Pstatus, studytime, 
-         failures, famsup, school, address) |> 
-  rename(paid_classes = paid,
-         mother_edu = Medu,
-         father_edu = Fedu,
-         mother_job = Mjob,
-         father_job = Fjob,
-         family_size = famsize, 
-         parent_status = Pstatus, 
-         past_failures = failures,
-         family_support = famsup
-         ) |> 
-  mutate(address = case_when(address == "U" ~ "urban", 
-                             address == "R" ~ "rural"),
-         parent_status = case_when(parent_status == "T" ~ "together",
-                                   parent_status == "A" ~ "apart"),
-         family_size = case_when(family_size == "LE3" ~ "3 or fewer", 
-                                 family_size == "GT3" ~ "greater than 3"),
-         school = case_when(school == "GP" ~ "Gabriel Pereira",
-                            school == "MS" ~ "Mousinho da Silveira")) |> 
-  mutate(across(where(is.character), as.factor)) |> 
-  mutate(studytime = factor(studytime, levels = 1:4,
-                            labels = c("<2 hours", "2-5 hours", 
-                                       "5-10 hours", ">10 hours")),
-         paid_classes = factor(paid_classes, levels = c("yes", "no")))
-  
-
-write_csv(student_math_clean, "../data/processed/student_math_clean.csv")
-
-head(student_math_clean)
-```
+The `clean_split_data.py` script validates the raw data, keeps the response and predictors used in this analysis, applies these labels, and saves the cleaned data in `data/processed/student_math_clean.csv`.
 
 ### Splitting the data
 
-Before exploring the data, we split it into a training set of 75% with 296 students and a test set of 25% with 99 students. We used a stratified split so that both sets have a similar share of students who take paid classes. We also fixed the random seed so the split is the same every time the report runs. All exploratory analysis and model building use only the training set, and the test set is kept aside for the final evaluation.
+Before exploring the data, we split it into a training set of 75% with 296 students and a test set of 25% with 99 students. The `clean_split_data.py` script uses a stratified split so that both sets have a similar share of students who take paid classes. We fixed the random seed at 522 so the split is repeatable. All exploratory analysis and model building use only the training set, and the test set is kept aside for the final evaluation.
 
 ```{r}
 #| include: false
@@ -100,72 +50,24 @@ use_virtualenv("/opt/venv", required = TRUE)
 
 ```{python}
 import pandas as pd
-from sklearn.model_selection import train_test_split
-```
 
-```{python}
-math_student = pd.read_csv("../data/processed/student_math_clean.csv")
-
-# Splitting the data into 75% training and 25% test
-train_df, test_df = train_test_split(math_student, test_size = 0.25, stratify=math_student["paid_classes"], random_state = 522)
-
-train_df.to_csv("../data/processed/student_math_train.csv", index=False)
-test_df.to_csv("../data/processed/student_math_test.csv", index=False)
-
-print(train_df.shape, test_df.shape)
+train_df = pd.read_csv("../data/processed/student_math_train.csv")
+test_df = pd.read_csv("../data/processed/student_math_test.csv")
 ```
 
 ### Exploratory Data Analysis
 
 We used the training set to summarize the participation in paid mathematics classes. We also examine whether participation varied by weekly study time. Table 1 reports the number and percentage of students in each participation group. Of the 296 students, 136 (45.9%) attended paid classes and 160 (54.1%) did not. Therefore the two groups are fairly balanced, with slightly more students in the non-participation group.
 
-```{python}
-paid_summary = (
-       train_df["paid_classes"]
-       .value_counts(dropna=False)
-       .rename_axis("Attended paid classes")
-       .reset_index(name="Students")
-)
-
-paid_summary["Percent"] = (
-       100 * paid_summary["Students"] / len(train_df)
-).round(1)
-
-print(paid_summary.to_string(index=False))
-```
-
 **Table 1.** Number and percentage of students in the training set who attended paid mathematics classes.
+```{python}
+paid_summary = pd.read_csv("../results/paid_classes_summary.csv")
+paid_summary
+```
 
 The dataset records weekly study time in four categories: less than 2 hours, 2-5 hours, 5-10 hours and more than 10 hours. Figure 1 shows the percentage of students attending paid classes within each study-time group, using only the training set. Participation in paid mathematics classes was higher among students who reported more weekly study time. About 33% of students who studied less than 2 hours per week attended paid classes compared with about 62% of those who studied more than 10 hours per week.
 
-```{python}
-import altair as alt
-
-study_order = ["<2 hours", "2-5 hours", "5-10 hours", ">10 hours"]
-
-# Calculate the proportion of students who attended paid classes in each study-time group.
-study_summary = (
-       train_df.dropna(subset=["studytime", "paid_classes"])
-       .assign(attend=lambda df: df["paid_classes"].eq("yes"))
-       .groupby("studytime", as_index=False)
-       .agg(participation_rate=("attend", "mean"))
-)
-
-# Plot each group's participation rate as a percentage, ordered by weekly study time.
-alt.Chart(study_summary).mark_bar().encode(
-       y=alt.Y(
-              "studytime:N",
-              title="Weekly study time",
-              sort=["<2 hours", "2-5 hours", "5-10 hours", ">10 hours"]
-       ),
-       x=alt.X(
-              "participation_rate:Q",
-              title="Percentage attending paid mathematics classes",
-              axis=alt.Axis(format=".0%"),
-              scale=alt.Scale(domain=[0,1]),
-       ),
-).properties(width=500, height=180)
-```
+![Paid class participation by weekly study time](../results/studytime_paid_participation.png)
 
 **Figure 1.** Percentage of students attending paid mathematics classes within each weekly study-time group in the training set.
 
