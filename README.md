@@ -14,11 +14,11 @@ We asked whether students' family backgrounds and study-related characteristics 
 
 We use the mathematics file of the *Student Performance* data set (Cortez, 2008), available from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/320/student+performance) under a [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license. It contains 395 students from two Portuguese secondary schools, collected through school reports and questionnaires, with one row per student. Our response variable is whether a student attended extra paid mathematics classes (yes or no). Our predictors are parents' education and occupations, family size, parents' cohabitation status, weekly study time, past class failures, family educational support, school, and home address type. We exclude the three period grades because they may already reflect tutoring participation.
 
-The report downloads the data into `data/raw/` each time it is rendered, and writes the cleaned data and the train/test split to `data/processed/`.
+The `download_data.py` script downloads the data into `data/raw/`. The `clean_split_data.py` script then validates the raw data, cleans it, and writes the cleaned data and the train/test split to `data/processed/`.
 
 ## Usage
 
-We run the analysis in a Docker container so everyone uses the same software and package versions. The image is avaliable on [Docker Hub](https://hub.docker.com/r/arunark3/dsci-522-group-34-repository).
+We run the analysis in a Docker container so everyone uses the same software and package versions. The image is available on [Docker Hub](https://hub.docker.com/r/arunark3/dsci-522-group-34-repository).
 
 Install and launch [Docker Desktop](https://www.docker.com/get-started/). Clone the repository and move into it.
 
