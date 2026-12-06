@@ -104,22 +104,29 @@ We welcome contributions. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and fol
 .
 ├── README.md
 ├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE.md
 ├── Dockerfile                                 # builds the analysis image
 ├── docker-compose.yml                         # runs the image from Docker Hub
 ├── .github/workflows/publish-dockerhub.yml    # builds and publishes the image
-├── CONTRIBUTING.md
-├── LICENSE.md
 ├── pyproject.toml, uv.lock, .python-version   # Python environment (uv)
-├── renv.lock, .Rprofile, renv/                # R environment (renv)
+├── renv.lock, .Rprofile, renv/, DESCRIPTION   # R environment (renv)
 ├── DSCI-522-Group-34-Repository.Rproj         # RStudio project file
+├── scripts/
+│   ├── download_data.py                       # step 1: downloads the raw data
+│   ├── clean_split_data.py                    # step 2: validates, cleans and splits the data
+│   ├── eda.py                                 # step 3: exploratory table and figure
+│   └── fit_evaluate.py                        # step 4: fits and evaluates the models
 ├── data/
-│   ├── raw/          # data exactly as downloaded from UCI
-│   └── processed/    # cleaned data and train/test split
-└── analysis/
-    ├── predicting-paid-math-classes.qmd    # report source
-    └── predicting-paid-math-classes.html   # rendered report
+│   ├── raw/                                   # data exactly as downloaded from UCI
+│   └── processed/                             # cleaned data and train/test split
+├── results/                                   # figures (.png), tables (.csv) and the fitted model
+├── analysis/
+│   ├── predicting-paid-math-classes.qmd       # report source
+│   └── predicting-paid-math-classes.html      # rendered report
 └── docs/
-    ├── index.html                          # copy of the report, published on GitHub Pages
+    ├── index.html                             # copy of the report, published on GitHub Pages
+    └── .nojekyll
 ```
 
 ## Licenses
