@@ -45,15 +45,47 @@ If the public key is missing when you first run the container, Docker can create
 docker compose pull
 ```
 
-### 3. Run the analysis and reder the report
+### 3. Run the analysis scripts
+
+The analysis is split into four scripts in the `scripts/` folder. Run them in the order below, because each script reads the files that the one before it wrote. Every command starts a fresh container with `docker compose run`, and the `--rm` option removes that container automatically when the script finishes.
+
+**Step 1: download the data.** This script downloads the UCI archive, extracts the mathematics file from it, and saves it as `data/raw/student-mat.csv`. It needs an internet connection.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://archive.ics.uci.edu/static/public/320/student+performance.zip --output-file data/raw/student-mat.csv
+```
+
+**Step 2: validate, clean and split the data.** This script runs our data validation checks on the raw data, keeps the response and the 11 predictors, and gives them readable names and labels. It then splits the data into a training set (75%) and a test set (25%), and saves `student_math_clean.csv`, `student_math_train.csv` and `student_math_test.csv` in `data/processed/`. If any validation check fails, the script stops with an error that describes the problem and does not write any data.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/clean_split_data.py --raw-data data/raw/student-mat.csv --data-to data/processed --seed 522
+```
+
+**Step 3: explore the training data.** This script saves a summary table of paid class participation (`paid_classes_summary.csv`) and a figure of participation by weekly study time (`studytime_paid_participation.png`) in `results/`.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/eda.py --input-data data/processed/student_math_train.csv --results-dir results
+```
+
+**Step 4: fit and evaluate the models.** This script compares the three classifiers with five-fold cross-validation, fits the best one on the training set and evaluates it on the test set. It saves the fitted model (`best_model.joblib`), the cross-validation and test results tables, a figure of the cross-validation accuracy, and the confusion matrix as a table and a figure, all in `results/`.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/fit_evaluate.py --train-data data/processed/student_math_train.csv --test-data data/processed/student_math_test.csv --output-dir results --seed 522
+```
+
+Steps 2 and 4 use the random seed 522, so they give the same split and the same results every time they run. To see all the arguments a script takes, run it with `--help`, for example:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/clean_split_data.py --help
+```
+
+### 4. Render the report
 
 ```bash
 docker compose run --rm analysis-env uv run quarto render analysis/predicting-paid-math-classes.qmd
 ```
 
-Rendering downloads the data from the UCI Mahine Learning Repository, so it will requires a internet connection. Open `analysis/predicting-paid-math-classes.html` in your browser to view the report.
-
-The `--rm` option automatically removes the container when rendering finishes. 
+The report does not compute anything itself: it reads the tables and figures that the scripts saved in `results/`, so run the four scripts first. Open `analysis/predicting-paid-math-classes.html` in your browser to view the report. 
 
 ## Contributing
 
