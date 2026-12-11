@@ -18,6 +18,9 @@ RUN apt-get update && apt-get install --yes \
     libfribidi-dev \
     libfreetype6-dev \
     libwebp-dev \
+    libpng-dev \
+    libtiff-dev \
+    libwebp-dev \
     make \
     nano \
     openssh-server
